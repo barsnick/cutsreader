@@ -34,6 +34,12 @@ void show_ts (uint64_t f) {
   int millis = (f - MPEGTS_TICKS_PER_SECOND * ts) / MPEGTS_TICKS_PER_MILLISECOND;
   struct tm *tmp = gmtime (&ts);
 
+  if (!tmp)
+    {
+      printf ("invalid time");
+      return;
+    }
+
   printf ("%02i:%02i:%02i.%03i", tmp->tm_hour, tmp->tm_min, tmp->tm_sec, millis);
 }
 
@@ -61,7 +67,6 @@ void get_ptstype (int i, char *txt, size_t txt_size) {
 
 int main (int argc, char *argv[]) {
   unsigned char barray[12];
-  uint64_t pts;
   uint32_t type;
   char txt[20] = { 0 };
   FILE *fp;
@@ -88,9 +93,25 @@ int main (int argc, char *argv[]) {
       return EXIT_FAILURE;
     }
 
-  fseeko(fp, 0, SEEK_END);
-  f_size = ftello(fp);
-  rewind(fp);
+  if (fseeko (fp, 0, SEEK_END) != 0)
+    {
+      perror("fseeko");
+      fclose (fp);
+      return EXIT_FAILURE;
+    }
+  f_size = ftello (fp);
+  if (f_size == -1)
+    {
+      perror("ftello");
+      fclose (fp);
+      return EXIT_FAILURE;
+    }
+  if (fseeko (fp, 0, SEEK_SET) != 0)
+    {
+      perror("fseeko");
+      fclose (fp);
+      return EXIT_FAILURE;
+    }
   if (f_size > (1 << 12))
     {
       fprintf (stderr, "ERROR: unreasonably large file, size %jd\n", (intmax_t)f_size);
@@ -107,7 +128,7 @@ int main (int argc, char *argv[]) {
   while (fread (&barray[0], 12, 1, fp) == 1)
     {
       uint64_t pts_bytes;
-      memcpy((uint8_t *)&pts_bytes, barray, sizeof(pts));
+      memcpy((uint8_t *)&pts_bytes, barray, sizeof (pts_bytes));
       const uint64_t pts = ntohll(pts_bytes);
       type = (barray[8] << 24) |
 	      (barray[9] << 16) | (barray[10] << 8) | barray[11];
