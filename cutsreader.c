@@ -125,6 +125,8 @@ int main (int argc, char *argv[]) {
       return EXIT_FAILURE;
     }
 
+  const size_t expected_entries = (size_t)(f_size / 12);
+  size_t entries_read = 0;
   while (fread (&barray[0], 12, 1, fp) == 1)
     {
       uint64_t pts_bytes;
@@ -138,6 +140,22 @@ int main (int argc, char *argv[]) {
       show_ts (pts);
       get_ptstype (type, txt, sizeof (txt));
       printf ("\tType: %s (%i)\n", txt, type);
+      entries_read++;
+    }
+
+  if (ferror (fp))
+    {
+      perror("error reading file");
+      fclose (fp);
+      return EXIT_FAILURE;
+    }
+  if (entries_read != expected_entries)
+    {
+      fprintf (stderr,
+	       "ERROR: read %zu entries, expected %zu based on file size\n",
+	       entries_read, expected_entries);
+      fclose (fp);
+      return EXIT_FAILURE;
     }
 
   fclose (fp);
