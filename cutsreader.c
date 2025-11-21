@@ -38,23 +38,23 @@ void show_ts (uint64_t f) {
 }
 
 // resolve pts type
-void get_ptstype (int i, char *txt) {
+void get_ptstype (int i, char *txt, size_t txt_size) {
   switch (i)
     {
     case 0:
-      sprintf (txt, "in");
+      snprintf (txt, txt_size, "in");
       break;
     case 1:
-      sprintf (txt, "out");
+      snprintf (txt, txt_size, "out");
       break;
     case 2:
-      sprintf (txt, "mark");
+      snprintf (txt, txt_size, "mark");
       break;
     case 3:
-      sprintf (txt, "last play position");
+      snprintf (txt, txt_size, "last play position");
       break;
     default:
-      sprintf (txt, "unknown");
+      snprintf (txt, txt_size, "unknown");
       break;
     }
 }
@@ -63,7 +63,7 @@ int main (int argc, char *argv[]) {
   unsigned char barray[12];
   uint64_t pts;
   uint32_t type;
-  char txt[20] = { "0" };
+  char txt[20] = { 0 };
   FILE *fp;
   off_t f_size;
 
@@ -115,7 +115,7 @@ int main (int argc, char *argv[]) {
       // result
       printf ("PTS: ");
       show_ts (pts);
-      get_ptstype (type, txt);
+      get_ptstype (type, txt, sizeof (txt));
       printf ("\tType: %s (%i)\n", txt, type);
     }
 
