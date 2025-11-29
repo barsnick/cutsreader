@@ -30,9 +30,9 @@ const int MPEGTS_TICKS_PER_SECOND = 90000;
 const int MPEGTS_TICKS_PER_MILLISECOND = 90;
 
 void show_ts (uint64_t f) {
-  time_t ts = f / MPEGTS_TICKS_PER_SECOND;
-  int millis = (f - MPEGTS_TICKS_PER_SECOND * ts) / MPEGTS_TICKS_PER_MILLISECOND;
-  struct tm *tmp = gmtime (&ts);
+  const time_t ts = f / MPEGTS_TICKS_PER_SECOND;
+  const int millis = (f - MPEGTS_TICKS_PER_SECOND * ts) / MPEGTS_TICKS_PER_MILLISECOND;
+  const struct tm *tmp = gmtime (&ts);
 
   if (!tmp)
     {
